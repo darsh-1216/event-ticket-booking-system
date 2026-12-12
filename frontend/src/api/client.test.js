@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import apiClient, {
   AUTH_STORAGE_KEY,
   clearAuthStorage,
+  resolveApiBaseUrl,
   setUnauthorizedHandler,
 } from './client.js';
 
@@ -71,6 +72,23 @@ describe('apiClient', () => {
     localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ token: 'abc' }));
     clearAuthStorage();
     expect(localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull();
+  });
+
+  it('normalizes VITE_API_URL to always include the /api prefix once', () => {
+    expect(resolveApiBaseUrl('https://event-ticket-booking-system-fdok.onrender.com')).toBe(
+      'https://event-ticket-booking-system-fdok.onrender.com/api'
+    );
+    expect(resolveApiBaseUrl('https://event-ticket-booking-system-fdok.onrender.com/')).toBe(
+      'https://event-ticket-booking-system-fdok.onrender.com/api'
+    );
+    expect(resolveApiBaseUrl('https://event-ticket-booking-system-fdok.onrender.com/api')).toBe(
+      'https://event-ticket-booking-system-fdok.onrender.com/api'
+    );
+    expect(resolveApiBaseUrl('https://event-ticket-booking-system-fdok.onrender.com/api/')).toBe(
+      'https://event-ticket-booking-system-fdok.onrender.com/api'
+    );
+    expect(resolveApiBaseUrl('')).toBe('http://localhost:5000/api');
+    expect(resolveApiBaseUrl(undefined)).toBe('http://localhost:5000/api');
   });
 });
 
