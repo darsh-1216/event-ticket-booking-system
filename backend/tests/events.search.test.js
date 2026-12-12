@@ -155,3 +155,4 @@ describe('GET /api/events/search', () => {
     expect(invalidCategoryRes.status).toBe(400);
   });
 });
+

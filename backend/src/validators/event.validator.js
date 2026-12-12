@@ -60,3 +60,68 @@ export const listEventsSchema = z.object({
   query: z.object(paginationQueryFields),
 });
 
+const parseOptionalDate = (value, { endOfDay = false } = {}) => {
+  if (!value) return undefined;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return new Date(`${value}T${endOfDay ? '23:59:59.999' : '00:00:00.000'}Z`);
+  }
+  return new Date(value);
+};
+
+const optionalDateString = z
+  .string()
+  .trim()
+  .refine((value) => !value || !Number.isNaN(Date.parse(value)), {
+    message: 'Invalid date format',
+  })
+  .optional();
+
+const optionalPrice = z.coerce
+  .number({ error: 'Price filter must be a valid number' })
+  .min(0, 'Price filter cannot be negative')
+  .optional();
+
+export const searchEventsSchema = z.object({
+  query: z
+    .object({
+      ...paginationQueryFields,
+      name: z.string().trim().optional(),
+      venue: z.string().trim().optional(),
+      category: z.enum(EVENT_CATEGORIES, {
+        error: `Category must be one of: ${EVENT_CATEGORIES.join(', ')}`,
+      }).optional(),
+      startDate: optionalDateString,
+      endDate: optionalDateString,
+      minPrice: optionalPrice,
+      maxPrice: optionalPrice,
+    })
+    .superRefine((query, ctx) => {
+      if (
+        query.minPrice !== undefined &&
+        query.maxPrice !== undefined &&
+        query.minPrice > query.maxPrice
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['minPrice'],
+          message: 'minPrice cannot be greater than maxPrice',
+        });
+      }
+
+      const start = parseOptionalDate(query.startDate);
+      const end = parseOptionalDate(query.endDate, { endOfDay: true });
+      if (start && end && start > end) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['startDate'],
+          message: 'startDate cannot be after endDate',
+        });
+      }
+    })
+    .transform((query) => ({
+      ...query,
+      startDate: parseOptionalDate(query.startDate),
+      endDate: parseOptionalDate(query.endDate, { endOfDay: true }),
+    })),
+});
+

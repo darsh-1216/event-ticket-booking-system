@@ -20,3 +20,13 @@ export const listEvents = asyncHandler(async (req, res) => {
   });
 });
 
+export const searchEvents = asyncHandler(async (req, res) => {
+  const { events, pagination } = await eventService.searchUpcomingEvents(req.validatedQuery);
+
+  res.status(200).json({
+    success: true,
+    data: events,
+    pagination,
+  });
+});
+

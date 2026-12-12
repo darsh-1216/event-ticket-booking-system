@@ -16,13 +16,17 @@ export const createEvent = async (eventData) => {
   });
 };
 
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 export const findPaginatedUpcomingEvents = async (filter, { page = 1, limit = 12 } = {}) => {
+  const dateFilter = {
+    ...(filter.date || {}),
+    $gt: now(),
+  };
+
   const queryFilter = {
     ...filter,
-    date: {
-      ...(filter.date || {}),
-      $gt: filter.date?.$gt ?? now(),
-    },
+    date: dateFilter,
   };
 
   const skip = (page - 1) * limit;
@@ -44,4 +48,42 @@ export const findPaginatedUpcomingEvents = async (filter, { page = 1, limit = 12
 
 export const listUpcomingEvents = async (pagination) =>
   findPaginatedUpcomingEvents({}, pagination);
+
+export const searchUpcomingEvents = async ({
+  name,
+  venue,
+  category,
+  startDate,
+  endDate,
+  minPrice,
+  maxPrice,
+  page,
+  limit,
+}) => {
+  const filter = {};
+
+  if (name) {
+    filter.name = new RegExp(escapeRegex(name), 'i');
+  }
+  if (venue) {
+    filter.venue = new RegExp(escapeRegex(venue), 'i');
+  }
+  if (category) {
+    filter.category = category;
+  }
+  if (startDate || endDate) {
+    filter.date = {
+      ...(startDate ? { $gte: startDate } : {}),
+      ...(endDate ? { $lte: endDate } : {}),
+    };
+  }
+  if (minPrice !== undefined || maxPrice !== undefined) {
+    filter.ticketPrice = {
+      ...(minPrice !== undefined ? { $gte: minPrice } : {}),
+      ...(maxPrice !== undefined ? { $lte: maxPrice } : {}),
+    };
+  }
+
+  return findPaginatedUpcomingEvents(filter, { page, limit });
+};
 
