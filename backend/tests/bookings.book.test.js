@@ -213,3 +213,4 @@ describe('POST /api/events/:id/book', () => {
     expect(refreshedEvent.seatsAvailable).toBe(10);
   });
 });
+
