@@ -98,5 +98,24 @@ describe('POST /api/auth/register', () => {
     expect(Array.isArray(response.body.errors)).toBe(true);
     expect(response.body.errors.length).toBeGreaterThanOrEqual(3);
   });
+
+  it('does not create an orphaned user if JWT_SECRET is missing', async () => {
+    const originalSecret = process.env.JWT_SECRET;
+    delete process.env.JWT_SECRET;
+
+    try {
+      const response = await request(app).post('/api/auth/register').send({
+        name: 'No Secret User',
+        email: 'nosecret@example.com',
+        password: 'Password123!',
+      });
+
+      expect(response.status).toBe(500);
+      const saved = await User.findOne({ email: 'nosecret@example.com' });
+      expect(saved).toBeNull();
+    } finally {
+      process.env.JWT_SECRET = originalSecret;
+    }
+  });
 });
 
