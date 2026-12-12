@@ -1,4 +1,4 @@
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 
 export const createAuthRateLimiter = (options = {}) =>
   rateLimit({

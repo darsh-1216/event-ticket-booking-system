@@ -78,6 +78,15 @@ describe('Core Infrastructure (AppError, asyncHandler, clock, error middleware)'
       testApp.get('/unexpected', () => {
         throw new Error('Sensitive internal failure');
       });
+      testApp.get('/mongoose-validation', (_req, _res, next) => {
+        const err = new Error('Validation failed');
+        err.name = 'ValidationError';
+        err.errors = { ticketPrice: { path: 'ticketPrice', message: 'Must be >= 0' } };
+        next(err);
+      });
+      testApp.post('/json-echo', (req, res) => {
+        res.status(200).json(req.body);
+      });
       testApp.use(notFoundHandler);
       testApp.use(errorHandler);
       return testApp;
@@ -128,6 +137,22 @@ describe('Core Infrastructure (AppError, asyncHandler, clock, error middleware)'
         success: false,
         message: 'Internal Server Error',
       });
+    });
+
+    it('maps Mongoose ValidationError and malformed JSON syntax errors to 400', async () => {
+      const testApp = buildTestApp();
+      const validationRes = await request(testApp).get('/mongoose-validation');
+      expect(validationRes.status).toBe(400);
+      expect(validationRes.body.errors).toEqual([
+        { field: 'ticketPrice', message: 'Must be >= 0' },
+      ]);
+
+      const badJsonRes = await request(testApp)
+        .post('/json-echo')
+        .set('Content-Type', 'application/json')
+        .send('{"broken":');
+      expect(badJsonRes.status).toBe(400);
+      expect(badJsonRes.body.message).toBe('Invalid JSON payload');
     });
   });
 });

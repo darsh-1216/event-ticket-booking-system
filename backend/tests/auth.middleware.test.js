@@ -17,6 +17,9 @@ const buildProtectedApp = () => {
   testApp.get('/admin-only', authenticate, authorizeRoles('admin'), (req, res) => {
     res.status(200).json({ success: true, role: req.user.role });
   });
+  testApp.get('/unauthed-role-check', authorizeRoles('admin'), (_req, res) => {
+    res.status(200).json({ success: true });
+  });
   testApp.use(errorHandler);
   return testApp;
 };
@@ -50,6 +53,12 @@ describe('Auth & Role Middleware', () => {
 
     expect(response.status).toBe(401);
     expect(response.body.success).toBe(false);
+
+    const emptyBearerRes = await request(testApp)
+      .get('/protected')
+      .set('Authorization', 'Bearer   ');
+
+    expect(emptyBearerRes.status).toBe(401);
   });
 
   it('rejects invalid or tampered JWTs with 401', async () => {
@@ -148,6 +157,13 @@ describe('Auth & Role Middleware', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.role).toBe('admin');
+  });
+
+  it('returns 401 if authorizeRoles is invoked without req.user', async () => {
+    const response = await request(testApp).get('/unauthed-role-check');
+
+    expect(response.status).toBe(401);
+    expect(response.body.success).toBe(false);
   });
 });
 

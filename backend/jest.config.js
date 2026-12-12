@@ -10,4 +10,26 @@ export default {
     '!src/scripts/**',
     '!src/config/database.js',
   ],
+  coverageThreshold: {
+    global: {
+      statements: 90,
+      functions: 90,
+      lines: 90,
+    },
+    './src/services/**/*.js': {
+      statements: 90,
+      functions: 90,
+      lines: 90,
+    },
+    './src/controllers/**/*.js': {
+      statements: 90,
+      functions: 90,
+      lines: 90,
+    },
+    './src/middleware/**/*.js': {
+      statements: 90,
+      functions: 90,
+      lines: 90,
+    },
+  },
 };

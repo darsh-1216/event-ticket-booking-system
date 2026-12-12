@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from '@jest/globals';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import mongoose from 'mongoose';
 import request from 'supertest';
 import app from '../src/app.js';
@@ -22,6 +22,7 @@ describe('POST /api/bookings/:id/cancel', () => {
   });
 
   afterEach(() => {
+    jest.restoreAllMocks();
     resetClock();
   });
 
@@ -163,6 +164,34 @@ describe('POST /api/bookings/:id/cancel', () => {
 
     const refreshedEvent = await Event.findById(event._id);
     expect(refreshedEvent.seatsAvailable).toBe(10);
+
+    const secondCancel = await request(app)
+      .post(`/api/bookings/${booking._id}/cancel`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(secondCancel.status).toBe(409);
+  });
+
+  it('rolls back booking status to confirmed if seat refund fails', async () => {
+    const { user, token } = await createTestUser();
+    const event = await createTestEvent({ seatsAvailable: 5 });
+
+    const booking = await Booking.create({
+      user: user._id,
+      event: event._id,
+      tickets: 2,
+      totalPrice: 100,
+      status: 'confirmed',
+    });
+
+    jest.spyOn(Event, 'updateOne').mockRejectedValueOnce(new Error('Refund DB failure'));
+
+    const res = await request(app)
+      .post(`/api/bookings/${booking._id}/cancel`)
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(res.status).toBe(500);
+    const refreshedBooking = await Booking.findById(booking._id);
+    expect(refreshedBooking.status).toBe('confirmed');
   });
 });
 
