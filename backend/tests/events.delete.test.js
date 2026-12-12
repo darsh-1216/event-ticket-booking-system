@@ -98,3 +98,4 @@ describe('DELETE /api/events/:id', () => {
     expect(stillExists).not.toBeNull();
   });
 });
+

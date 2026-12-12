@@ -39,3 +39,13 @@ export const updateEvent = asyncHandler(async (req, res) => {
   });
 });
 
+export const deleteEvent = asyncHandler(async (req, res) => {
+  const result = await eventService.deleteEvent(req.params.id);
+
+  res.status(200).json({
+    success: true,
+    message: 'Event deleted successfully',
+    data: result,
+  });
+});
+

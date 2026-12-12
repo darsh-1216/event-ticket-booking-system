@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   createEvent,
+  deleteEvent,
   listEvents,
   searchEvents,
   updateEvent,
@@ -8,6 +9,7 @@ import {
 import authenticate from '../middleware/auth.middleware.js';
 import authorizeRoles from '../middleware/role.middleware.js';
 import validate from '../middleware/validate.middleware.js';
+import { idParamSchema } from '../validators/common.validator.js';
 import {
   createEventSchema,
   listEventsSchema,
@@ -24,6 +26,7 @@ router.get('/search', validate(searchEventsSchema), searchEvents);
 router.get('/', validate(listEventsSchema), listEvents);
 router.post('/', authorizeRoles('admin'), validate(createEventSchema), createEvent);
 router.put('/:id', authorizeRoles('admin'), validate(updateEventSchema), updateEvent);
+router.delete('/:id', authorizeRoles('admin'), validate(idParamSchema), deleteEvent);
 
 export default router;
 

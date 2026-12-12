@@ -1,3 +1,4 @@
+import Booking from '../models/Booking.js';
 import Event from '../models/Event.js';
 import AppError from '../utils/AppError.js';
 import { now } from '../utils/clock.js';
@@ -108,5 +109,25 @@ export const updateEvent = async (eventId, updates) => {
   Object.assign(event, updates);
   await event.save();
   return event;
+};
+
+export const deleteEvent = async (eventId) => {
+  const event = await Event.findById(eventId);
+  if (!event) {
+    throw new AppError('Event not found', 404);
+  }
+
+  // Block deleting events with active confirmed bookings so ticket holders are not silently orphaned.
+  const hasConfirmedBookings = await Booking.exists({
+    event: eventId,
+    status: 'confirmed',
+  });
+
+  if (hasConfirmedBookings) {
+    throw new AppError('Cannot delete an event that has confirmed bookings', 409);
+  }
+
+  await Event.deleteOne({ _id: eventId });
+  return { deletedId: eventId };
 };
 
