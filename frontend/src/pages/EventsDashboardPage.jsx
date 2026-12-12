@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, CalendarX2, CheckCircle2, RefreshCw } from 'lucide-react';
+import { CalendarX2 } from 'lucide-react';
 import apiClient, { extractApiError } from '../api/client.js';
+import AlertBanner from '../components/AlertBanner.jsx';
 import BookingModal from '../components/BookingModal.jsx';
 import EventCard from '../components/EventCard.jsx';
 import EventFilters from '../components/EventFilters.jsx';
@@ -153,22 +154,11 @@ export default function EventsDashboardPage() {
       />
 
       {successMessage && (
-        <div
-          role="status"
-          className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200"
-        >
-          <div className="flex items-center gap-2.5">
-            <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" aria-hidden="true" />
-            <span>{successMessage}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setSuccessMessage('')}
-            className="text-xs text-emerald-300 hover:text-white"
-          >
-            Dismiss
-          </button>
-        </div>
+        <AlertBanner
+          type="success"
+          message={successMessage}
+          onDismiss={() => setSuccessMessage('')}
+        />
       )}
 
       {isLoading && (
@@ -191,25 +181,7 @@ export default function EventsDashboardPage() {
         </div>
       )}
 
-      {!isLoading && error && (
-        <div
-          role="alert"
-          className="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-6 text-rose-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
-        >
-          <div className="flex items-center gap-3">
-            <AlertCircle className="h-5 w-5 text-rose-400 shrink-0" aria-hidden="true" />
-            <span>{error}</span>
-          </div>
-          <button
-            type="button"
-            onClick={handleRetry}
-            className="inline-flex items-center gap-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 px-4 py-2 text-sm font-medium text-rose-100 transition"
-          >
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            Retry
-          </button>
-        </div>
-      )}
+      {!isLoading && error && <AlertBanner type="error" message={error} onRetry={handleRetry} />}
 
       {!isLoading && !error && events.length === 0 && (
         <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-12 text-center">
