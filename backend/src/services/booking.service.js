@@ -57,3 +57,50 @@ export const getUserBookings = async (userId) =>
     .populate('event', 'eventCode name venue category date ticketPrice seatsAvailable')
     .sort({ bookingDate: -1, _id: -1 });
 
+export const cancelBooking = async ({ bookingId, userId }) => {
+  const existing = await Booking.findById(bookingId).populate('event');
+
+  if (!existing) {
+    throw new AppError('Booking not found', 404);
+  }
+
+  if (existing.user.toString() !== userId.toString()) {
+    throw new AppError('Forbidden: you can only cancel your own bookings', 403);
+  }
+
+  if (!existing.event || existing.event.date <= now()) {
+    throw new AppError('Cannot cancel a booking after the event has started', 400);
+  }
+
+  if (existing.status === 'cancelled') {
+    throw new AppError('Booking is already cancelled', 409);
+  }
+
+  // Atomically transition confirmed -> cancelled so concurrent cancels cannot double-refund seats.
+  const cancelled = await Booking.findOneAndUpdate(
+    {
+      _id: bookingId,
+      user: userId,
+      status: 'confirmed',
+    },
+    { $set: { status: 'cancelled' } },
+    { new: true }
+  );
+
+  if (!cancelled) {
+    throw new AppError('Booking is already cancelled', 409);
+  }
+
+  try {
+    await Event.updateOne(
+      { _id: existing.event._id },
+      { $inc: { seatsAvailable: existing.tickets } }
+    );
+  } catch (error) {
+    await Booking.updateOne({ _id: bookingId }, { $set: { status: 'confirmed' } });
+    throw error;
+  }
+
+  return cancelled;
+};
+

@@ -23,3 +23,15 @@ export const getMyBookings = asyncHandler(async (req, res) => {
   });
 });
 
+export const cancelMyBooking = asyncHandler(async (req, res) => {
+  const booking = await bookingService.cancelBooking({
+    bookingId: req.params.id,
+    userId: req.user._id,
+  });
+
+  res.status(200).json({
+    success: true,
+    data: booking,
+  });
+});
+

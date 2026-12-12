@@ -165,3 +165,4 @@ describe('POST /api/bookings/:id/cancel', () => {
     expect(refreshedEvent.seatsAvailable).toBe(10);
   });
 });
+
