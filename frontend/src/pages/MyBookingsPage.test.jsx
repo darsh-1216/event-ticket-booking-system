@@ -176,6 +176,8 @@ describe('MyBookingsPage', () => {
     });
 
     expect(screen.queryByRole('button', { name: /cancel booking/i })).not.toBeInTheDocument();
-    expect(screen.getByText(/cancelled/i)).toBeInTheDocument();
+    expect(screen.getByText(/^cancelled$/i)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/booking cancelled/i);
   });
 });
+
