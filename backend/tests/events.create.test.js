@@ -136,3 +136,4 @@ describe('POST /api/events', () => {
     expect(response.body.data.seatsAvailable).toBe(0);
   });
 });
+

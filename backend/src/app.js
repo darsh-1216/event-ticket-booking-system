@@ -3,6 +3,7 @@ import express from 'express';
 import errorHandler from './middleware/error.middleware.js';
 import notFoundHandler from './middleware/notFound.middleware.js';
 import authRoutes from './routes/auth.routes.js';
+import eventRoutes from './routes/event.routes.js';
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/events', eventRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
