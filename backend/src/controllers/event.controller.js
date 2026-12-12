@@ -30,3 +30,12 @@ export const searchEvents = asyncHandler(async (req, res) => {
   });
 });
 
+export const updateEvent = asyncHandler(async (req, res) => {
+  const event = await eventService.updateEvent(req.params.id, req.body);
+
+  res.status(200).json({
+    success: true,
+    data: event,
+  });
+});
+

@@ -87,3 +87,26 @@ export const searchUpcomingEvents = async ({
   return findPaginatedUpcomingEvents(filter, { page, limit });
 };
 
+export const updateEvent = async (eventId, updates) => {
+  const event = await Event.findById(eventId);
+  if (!event) {
+    throw new AppError('Event not found', 404);
+  }
+
+  if (updates.eventCode) {
+    const normalizedCode = updates.eventCode.trim().toUpperCase();
+    const duplicate = await Event.findOne({
+      eventCode: normalizedCode,
+      _id: { $ne: eventId },
+    });
+    if (duplicate) {
+      throw new AppError(`Event with code "${normalizedCode}" already exists`, 409);
+    }
+    updates.eventCode = normalizedCode;
+  }
+
+  Object.assign(event, updates);
+  await event.save();
+  return event;
+};
+

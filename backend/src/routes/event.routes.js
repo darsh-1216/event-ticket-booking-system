@@ -1,5 +1,10 @@
 import { Router } from 'express';
-import { createEvent, listEvents, searchEvents } from '../controllers/event.controller.js';
+import {
+  createEvent,
+  listEvents,
+  searchEvents,
+  updateEvent,
+} from '../controllers/event.controller.js';
 import authenticate from '../middleware/auth.middleware.js';
 import authorizeRoles from '../middleware/role.middleware.js';
 import validate from '../middleware/validate.middleware.js';
@@ -7,6 +12,7 @@ import {
   createEventSchema,
   listEventsSchema,
   searchEventsSchema,
+  updateEventSchema,
 } from '../validators/event.validator.js';
 
 const router = Router();
@@ -17,6 +23,7 @@ router.use(authenticate);
 router.get('/search', validate(searchEventsSchema), searchEvents);
 router.get('/', validate(listEventsSchema), listEvents);
 router.post('/', authorizeRoles('admin'), validate(createEventSchema), createEvent);
+router.put('/:id', authorizeRoles('admin'), validate(updateEventSchema), updateEvent);
 
 export default router;
 

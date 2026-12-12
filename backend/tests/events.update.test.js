@@ -121,3 +121,4 @@ describe('PUT /api/events/:id', () => {
     expect(invalidRes.status).toBe(400);
   });
 });
+
