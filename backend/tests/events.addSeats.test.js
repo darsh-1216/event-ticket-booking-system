@@ -95,3 +95,4 @@ describe('POST /api/events/:id/add-seats', () => {
     expect(notFoundRes.status).toBe(404);
   });
 });
+

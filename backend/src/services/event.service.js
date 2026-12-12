@@ -131,3 +131,17 @@ export const deleteEvent = async (eventId) => {
   return { deletedId: eventId };
 };
 
+export const addSeatsToEvent = async (eventId, seats) => {
+  const updatedEvent = await Event.findByIdAndUpdate(
+    eventId,
+    { $inc: { seatsAvailable: seats } },
+    { new: true, runValidators: true }
+  );
+
+  if (!updatedEvent) {
+    throw new AppError('Event not found', 404);
+  }
+
+  return updatedEvent;
+};
+

@@ -57,6 +57,18 @@ export const updateEventSchema = z.object({
     }),
 });
 
+export const addSeatsSchema = z.object({
+  params: z.object({
+    id: objectIdSchema,
+  }),
+  body: z.object({
+    seats: z
+      .number({ error: 'Seats must be a whole number' })
+      .int('Seats must be a whole number')
+      .min(1, 'Seats to add must be at least 1'),
+  }),
+});
+
 export const paginationQueryFields = {
   page: z.coerce
     .number({ error: 'Page must be a positive integer' })

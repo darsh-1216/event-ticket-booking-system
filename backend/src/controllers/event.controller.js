@@ -49,3 +49,12 @@ export const deleteEvent = asyncHandler(async (req, res) => {
   });
 });
 
+export const addSeats = asyncHandler(async (req, res) => {
+  const event = await eventService.addSeatsToEvent(req.params.id, req.body.seats);
+
+  res.status(200).json({
+    success: true,
+    data: event,
+  });
+});
+
