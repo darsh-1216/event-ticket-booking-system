@@ -2,11 +2,16 @@ import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import AppError from '../utils/AppError.js';
 
-export const signAuthToken = (user) => {
+const getJwtSecret = () => {
   const secret = process.env.JWT_SECRET;
   if (!secret) {
     throw new AppError('JWT_SECRET environment variable is not configured', 500);
   }
+  return secret;
+};
+
+export const signAuthToken = (user) => {
+  const secret = getJwtSecret();
 
   return jwt.sign(
     {
@@ -32,6 +37,9 @@ const buildAuthResponse = (user) => ({
 });
 
 export const registerUser = async ({ name, email, password }) => {
+  // Fail before persisting user so missing JWT_SECRET never leaves orphaned accounts.
+  getJwtSecret();
+
   const normalizedEmail = email.trim().toLowerCase();
   const existingUser = await User.findOne({ email: normalizedEmail });
 
