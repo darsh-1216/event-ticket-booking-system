@@ -150,3 +150,4 @@ describe('Auth & Role Middleware', () => {
     expect(response.body.role).toBe('admin');
   });
 });
+
