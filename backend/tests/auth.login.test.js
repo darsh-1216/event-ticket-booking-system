@@ -77,3 +77,4 @@ describe('POST /api/auth/login', () => {
     expect(Array.isArray(response.body.errors)).toBe(true);
   });
 });
+

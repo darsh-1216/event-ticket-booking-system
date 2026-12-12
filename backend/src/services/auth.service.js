@@ -50,3 +50,19 @@ export const registerUser = async ({ name, email, password }) => {
   };
 };
 
+export const loginUser = async ({ email, password }) => {
+  const normalizedEmail = email.trim().toLowerCase();
+  const user = await User.findOne({ email: normalizedEmail }).select('+password');
+
+  if (!user || !(await user.comparePassword(password))) {
+    throw new AppError('Invalid email or password', 401);
+  }
+
+  const token = signAuthToken(user);
+
+  return {
+    user: formatAuthUser(user),
+    token,
+  };
+};
+
