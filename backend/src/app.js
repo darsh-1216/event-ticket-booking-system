@@ -13,6 +13,8 @@ import eventRoutes from './routes/event.routes.js';
 const app = express();
 const corsOptions = createCorsOptions();
 
+// Trust first reverse-proxy hop (Render) so express-rate-limit reads client IP accurately.
+app.set('trust proxy', 1);
 app.use(helmet());
 app.use(cors(corsOptions));
 app.options('*', cors(corsOptions));
