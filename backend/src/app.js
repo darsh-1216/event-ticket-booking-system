@@ -1,5 +1,7 @@
 import cors from 'cors';
 import express from 'express';
+import errorHandler from './middleware/error.middleware.js';
+import notFoundHandler from './middleware/notFound.middleware.js';
 
 const app = express();
 
@@ -9,7 +11,7 @@ app.use(
     credentials: true,
   })
 );
-app.use(express.json());
+app.use(express.json({ limit: '10kb' }));
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({
@@ -18,20 +20,7 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-app.use((req, res) => {
-  res.status(404).json({
-    status: 'error',
-    message: `Route not found: ${req.method} ${req.originalUrl}`,
-  });
-});
-
-app.use((err, req, res, _next) => {
-  const statusCode = err.status || err.statusCode || 500;
-  res.status(statusCode).json({
-    status: 'error',
-    message: err.message || 'Internal Server Error',
-  });
-});
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;
-
