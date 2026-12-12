@@ -28,10 +28,11 @@ describe('Cross-cutting E2E flow, error consistency & security', () => {
     await disconnectTestDB();
   });
 
-  it('sets Helmet security headers and disables x-powered-by', async () => {
+  it('sets Helmet security headers, trust proxy, and disables x-powered-by', async () => {
     const response = await request(app).get('/api/health');
 
     expect(response.status).toBe(200);
+    expect(app.get('trust proxy')).toBe(1);
     expect(response.headers['x-content-type-options']).toBe('nosniff');
     expect(response.headers['x-powered-by']).toBeUndefined();
   });
