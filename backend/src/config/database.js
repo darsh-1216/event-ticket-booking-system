@@ -65,10 +65,12 @@ const resolveSrvToStandardUri = async (srvUri) => {
 };
 
 const connectDatabase = async () => {
-  const mongoUri = process.env.MONGODB_URI;
+  const isTestEnv = process.env.NODE_ENV === 'test';
+  const envVarName = isTestEnv ? 'MONGODB_TEST_URI' : 'MONGODB_URI';
+  const mongoUri = process.env[envVarName];
 
   if (!mongoUri) {
-    throw new Error('MONGODB_URI environment variable is required.');
+    throw new Error(`${envVarName} environment variable is required.`);
   }
 
   let conn;
@@ -95,4 +97,11 @@ const connectDatabase = async () => {
   return conn;
 };
 
+const disconnectDatabase = async () => {
+  if (mongoose.connection.readyState !== 0) {
+    await mongoose.disconnect();
+  }
+};
+
+export { disconnectDatabase };
 export default connectDatabase;
