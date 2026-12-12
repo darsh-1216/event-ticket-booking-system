@@ -5,3 +5,4 @@ const notFoundHandler = (req, _res, next) => {
 };
 
 export default notFoundHandler;
+

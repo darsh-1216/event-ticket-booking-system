@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import errorHandler from './middleware/error.middleware.js';
 import notFoundHandler from './middleware/notFound.middleware.js';
+import authRoutes from './routes/auth.routes.js';
 
 const app = express();
 
@@ -19,6 +20,8 @@ app.get('/api/health', (req, res) => {
     message: 'Event Ticket Booking System API is running',
   });
 });
+
+app.use('/api/auth', authRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

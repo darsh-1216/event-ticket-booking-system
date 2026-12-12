@@ -19,3 +19,4 @@ export const setClock = (dateOrProvider) => {
 export const resetClock = () => {
   nowProvider = () => new Date();
 };
+

@@ -99,3 +99,4 @@ describe('POST /api/auth/register', () => {
     expect(response.body.errors.length).toBeGreaterThanOrEqual(3);
   });
 });
+
