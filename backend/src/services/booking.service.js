@@ -52,3 +52,8 @@ export const bookTickets = async ({ userId, eventId, tickets }) => {
   }
 };
 
+export const getUserBookings = async (userId) =>
+  Booking.find({ user: userId })
+    .populate('event', 'eventCode name venue category date ticketPrice seatsAvailable')
+    .sort({ bookingDate: -1, _id: -1 });
+

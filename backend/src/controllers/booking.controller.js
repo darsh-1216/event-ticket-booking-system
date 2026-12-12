@@ -14,3 +14,12 @@ export const bookEventTickets = asyncHandler(async (req, res) => {
   });
 });
 
+export const getMyBookings = asyncHandler(async (req, res) => {
+  const bookings = await bookingService.getUserBookings(req.user._id);
+
+  res.status(200).json({
+    success: true,
+    data: bookings,
+  });
+});
+
