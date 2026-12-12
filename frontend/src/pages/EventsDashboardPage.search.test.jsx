@@ -125,3 +125,4 @@ describe('EventsDashboardPage Search & Filters', () => {
     });
   });
 });
+

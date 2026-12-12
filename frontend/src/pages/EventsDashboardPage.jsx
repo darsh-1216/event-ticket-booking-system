@@ -1,9 +1,36 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, CalendarX2, RefreshCw } from 'lucide-react';
 import apiClient, { extractApiError } from '../api/client.js';
 import EventCard from '../components/EventCard.jsx';
+import EventFilters from '../components/EventFilters.jsx';
+
+const EMPTY_FILTERS = {
+  name: '',
+  venue: '',
+  category: '',
+  startDate: '',
+  endDate: '',
+  minPrice: '',
+  maxPrice: '',
+};
+
+const getRangeError = (filters) => {
+  if (
+    filters.minPrice !== '' &&
+    filters.maxPrice !== '' &&
+    Number(filters.minPrice) > Number(filters.maxPrice)
+  ) {
+    return 'Min price cannot exceed max price';
+  }
+  if (filters.startDate && filters.endDate && filters.startDate > filters.endDate) {
+    return 'Start date cannot be after end date';
+  }
+  return '';
+};
 
 export default function EventsDashboardPage() {
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [debouncedFilters, setDebouncedFilters] = useState(EMPTY_FILTERS);
   const [events, setEvents] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, limit: 12, total: 0, totalPages: 1 });
   const [page, setPage] = useState(1);
@@ -11,11 +38,33 @@ export default function EventsDashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
 
+  const rangeError = useMemo(() => getRangeError(filters), [filters]);
+
   useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedFilters(filters);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [filters]);
+
+  useEffect(() => {
+    if (getRangeError(debouncedFilters)) {
+      return undefined;
+    }
+
     let active = true;
+    const activeEntries = Object.entries(debouncedFilters).filter(([, v]) => v.trim() !== '');
+    const isSearching = activeEntries.length > 0;
+    const endpoint = isSearching ? '/events/search' : '/events';
+    const params = {
+      page,
+      limit: 12,
+      ...Object.fromEntries(activeEntries.map(([k, v]) => [k, v.trim()])),
+    };
 
     apiClient
-      .get('/events', { params: { page, limit: 12 } })
+      .get(endpoint, { params })
       .then((response) => {
         if (!active) return;
         setEvents(response.data.data || []);
@@ -37,7 +86,19 @@ export default function EventsDashboardPage() {
     return () => {
       active = false;
     };
-  }, [page, reloadKey]);
+  }, [debouncedFilters, page, reloadKey]);
+
+  const handleFilterChange = useCallback((field, value) => {
+    setFilters((prev) => ({ ...prev, [field]: value }));
+    setPage(1);
+  }, []);
+
+  const handleClearFilters = useCallback(() => {
+    setFilters(EMPTY_FILTERS);
+    setDebouncedFilters(EMPTY_FILTERS);
+    setPage(1);
+    setIsLoading(true);
+  }, []);
 
   const handleRetry = useCallback(() => {
     setIsLoading(true);
@@ -66,6 +127,13 @@ export default function EventsDashboardPage() {
           </p>
         )}
       </div>
+
+      <EventFilters
+        filters={filters}
+        onChange={handleFilterChange}
+        onClear={handleClearFilters}
+        rangeError={rangeError}
+      />
 
       {isLoading && (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
