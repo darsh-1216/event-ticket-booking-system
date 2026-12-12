@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
+import { createCorsOptions } from './config/cors.js';
 import errorHandler from './middleware/error.middleware.js';
 import notFoundHandler from './middleware/notFound.middleware.js';
 import { authRateLimiter } from './middleware/rateLimit.middleware.js';
@@ -10,14 +11,11 @@ import bookingRoutes from './routes/booking.routes.js';
 import eventRoutes from './routes/event.routes.js';
 
 const app = express();
+const corsOptions = createCorsOptions();
 
 app.use(helmet());
-app.use(
-  cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
-    credentials: true,
-  })
-);
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 app.use(express.json({ limit: '10kb' }));
 app.use(sanitizeInput);
 
