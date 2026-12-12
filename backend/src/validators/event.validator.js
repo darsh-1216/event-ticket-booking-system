@@ -42,3 +42,21 @@ export const createEventSchema = z.object({
   }),
 });
 
+export const paginationQueryFields = {
+  page: z.coerce
+    .number({ error: 'Page must be a positive integer' })
+    .int('Page must be a positive integer')
+    .min(1, 'Page must be at least 1')
+    .default(1),
+  limit: z.coerce
+    .number({ error: 'Limit must be a positive integer' })
+    .int('Limit must be a positive integer')
+    .min(1, 'Limit must be at least 1')
+    .max(100, 'Limit cannot exceed 100')
+    .default(12),
+};
+
+export const listEventsSchema = z.object({
+  query: z.object(paginationQueryFields),
+});
+

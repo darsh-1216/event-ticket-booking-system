@@ -107,3 +107,4 @@ describe('GET /api/events', () => {
     expect(response.body.success).toBe(false);
   });
 });
+
