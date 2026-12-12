@@ -286,4 +286,5 @@ Screenshots are stored in `docs/screenshots/` *(capture/add live browser screens
 
 ## Deployment
 
-- **Live Application URL**: *[Placeholder — add deployed frontend & API links here]*
+- **Frontend (Vercel)**: https://event-ticket-booking-system-jet.vercel.app
+- **Backend API (Render)**: https://event-ticket-booking-system-fdok.onrender.com/api/health
