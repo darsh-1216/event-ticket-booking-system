@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -79,7 +79,9 @@ describe('AdminEventsPage', () => {
     await user.type(screen.getByLabelText(/event name/i), 'React Summit');
     await user.type(screen.getByLabelText(/venue/i), 'Expo Center');
     await user.selectOptions(screen.getByLabelText(/category/i), 'conference');
-    await user.type(screen.getByLabelText(/date & time/i), '2027-07-15T19:30');
+    fireEvent.change(screen.getByLabelText(/date & time/i), {
+      target: { value: '2027-07-15T19:30' },
+    });
     await user.clear(screen.getByLabelText(/ticket price/i));
     await user.type(screen.getByLabelText(/ticket price/i), '150');
     await user.clear(screen.getByLabelText(/seats available/i));
@@ -202,3 +204,4 @@ describe('AdminEventsPage', () => {
     });
   });
 });
+
