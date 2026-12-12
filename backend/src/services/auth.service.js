@@ -26,6 +26,11 @@ export const formatAuthUser = (user) => ({
   role: user.role,
 });
 
+const buildAuthResponse = (user) => ({
+  user: formatAuthUser(user),
+  token: signAuthToken(user),
+});
+
 export const registerUser = async ({ name, email, password }) => {
   const normalizedEmail = email.trim().toLowerCase();
   const existingUser = await User.findOne({ email: normalizedEmail });
@@ -42,12 +47,7 @@ export const registerUser = async ({ name, email, password }) => {
     role: 'user',
   });
 
-  const token = signAuthToken(user);
-
-  return {
-    user: formatAuthUser(user),
-    token,
-  };
+  return buildAuthResponse(user);
 };
 
 export const loginUser = async ({ email, password }) => {
@@ -58,11 +58,5 @@ export const loginUser = async ({ email, password }) => {
     throw new AppError('Invalid email or password', 401);
   }
 
-  const token = signAuthToken(user);
-
-  return {
-    user: formatAuthUser(user),
-    token,
-  };
+  return buildAuthResponse(user);
 };
-

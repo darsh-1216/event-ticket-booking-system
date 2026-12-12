@@ -1,5 +1,11 @@
 import { z } from 'zod';
 
+const emailField = z
+  .string({ error: 'Email is required' })
+  .trim()
+  .toLowerCase()
+  .email('Please provide a valid email address');
+
 export const registerSchema = z.object({
   body: z.object({
     name: z
@@ -7,11 +13,7 @@ export const registerSchema = z.object({
       .trim()
       .min(2, 'Name must be at least 2 characters')
       .max(100, 'Name must be at most 100 characters'),
-    email: z
-      .string({ error: 'Email is required' })
-      .trim()
-      .toLowerCase()
-      .email('Please provide a valid email address'),
+    email: emailField,
     password: z
       .string({ error: 'Password is required' })
       .min(8, 'Password must be at least 8 characters'),
@@ -20,14 +22,9 @@ export const registerSchema = z.object({
 
 export const loginSchema = z.object({
   body: z.object({
-    email: z
-      .string({ error: 'Email is required' })
-      .trim()
-      .toLowerCase()
-      .email('Please provide a valid email address'),
+    email: emailField,
     password: z
       .string({ error: 'Password is required' })
       .min(1, 'Password is required'),
   }),
 });
-
