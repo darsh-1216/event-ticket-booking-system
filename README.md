@@ -17,7 +17,7 @@ Initial MERN stack project setup for the **Event Ticket Booking System**.
 ├── backend/
 │   ├── src/
 │   │   ├── config/
-│   │   │   └── db.js
+│   │   │   └── database.js
 │   │   ├── app.js
 │   │   └── server.js
 │   ├── .env.example
