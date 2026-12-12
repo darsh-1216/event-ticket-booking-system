@@ -36,7 +36,7 @@ describe('Booking UI on EventsDashboardPage', () => {
         user: { id: 'u1', name: 'Alice', email: 'a@b.com', role: 'user' },
       })
     );
-    vi.clearAllMocks();
+    vi.resetAllMocks();
   });
 
   it('disables Book button when event is sold out or already started with clear reason', async () => {
@@ -126,11 +126,11 @@ describe('Booking UI on EventsDashboardPage', () => {
     await user.click(screen.getByRole('button', { name: /book tickets/i }));
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText(/\$40\.00/)).toBeInTheDocument();
+    expect(screen.getByTestId('booking-total')).toHaveTextContent('$40.00');
 
     const incrementBtn = screen.getByRole('button', { name: /increase tickets/i });
     await user.click(incrementBtn); // 2 tickets
-    expect(screen.getByText(/\$80\.00/)).toBeInTheDocument();
+    expect(screen.getByTestId('booking-total')).toHaveTextContent('$80.00');
 
     await user.click(screen.getByRole('button', { name: /confirm booking/i }));
 
@@ -185,3 +185,4 @@ describe('Booking UI on EventsDashboardPage', () => {
     });
   });
 });
+

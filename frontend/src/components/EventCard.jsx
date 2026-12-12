@@ -1,10 +1,24 @@
-import { Calendar, MapPin, Tag, Users } from 'lucide-react';
+import { useState } from 'react';
+import { Calendar, MapPin, Tag, Ticket, Users } from 'lucide-react';
 import { CATEGORY_STYLES, formatCurrency, formatEventDate } from '../utils/formatters.js';
 
-export default function EventCard({ event }) {
+export default function EventCard({ event, onBook }) {
+  const [renderedAt] = useState(() => Date.now());
   const categoryStyle =
     CATEGORY_STYLES[event.category] || 'bg-slate-500/15 text-slate-300 border-slate-500/30';
   const isSoldOut = event.seatsAvailable <= 0;
+  const hasStarted = new Date(event.date).getTime() <= renderedAt;
+  const isDisabled = isSoldOut || hasStarted;
+
+  let buttonLabel = 'Book tickets';
+  let disabledReason = '';
+  if (hasStarted) {
+    buttonLabel = 'Event started';
+    disabledReason = 'Booking is closed because this event has already started';
+  } else if (isSoldOut) {
+    buttonLabel = 'Sold out';
+    disabledReason = 'No seats remaining — this event is sold out';
+  }
 
   return (
     <article className="group flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/75 p-6 shadow-lg transition hover:border-indigo-500/40 hover:bg-slate-900">
@@ -43,13 +57,23 @@ export default function EventCard({ event }) {
         </dl>
       </div>
 
-      <div className="mt-6 flex items-center justify-between border-t border-slate-800/80 pt-4">
+      <div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-800/80 pt-4">
         <div>
           <p className="text-xs uppercase tracking-wider text-slate-500">Ticket price</p>
           <p className="text-lg font-bold text-white">{formatCurrency(event.ticketPrice)}</p>
         </div>
+
+        <button
+          type="button"
+          disabled={isDisabled}
+          title={disabledReason || 'Book tickets for this event'}
+          onClick={() => onBook?.(event)}
+          className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed px-4 py-2.5 text-sm font-semibold text-white transition shadow-md shadow-indigo-600/20 disabled:shadow-none"
+        >
+          <Ticket className="h-4 w-4" aria-hidden="true" />
+          {buttonLabel}
+        </button>
       </div>
     </article>
   );
 }
-

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, CalendarX2, RefreshCw } from 'lucide-react';
+import { AlertCircle, CalendarX2, CheckCircle2, RefreshCw } from 'lucide-react';
 import apiClient, { extractApiError } from '../api/client.js';
+import BookingModal from '../components/BookingModal.jsx';
 import EventCard from '../components/EventCard.jsx';
 import EventFilters from '../components/EventFilters.jsx';
 
@@ -37,6 +38,8 @@ export default function EventsDashboardPage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [selectedEvent, setSelectedEvent] = useState(null);
+  const [successMessage, setSuccessMessage] = useState('');
 
   const rangeError = useMemo(() => getRangeError(filters), [filters]);
 
@@ -111,6 +114,20 @@ export default function EventsDashboardPage() {
     setPage(nextPage);
   }, []);
 
+  const handleBooked = useCallback((eventId, bookedTickets) => {
+    setEvents((prev) =>
+      prev.map((item) =>
+        item._id === eventId
+          ? { ...item, seatsAvailable: Math.max(0, item.seatsAvailable - bookedTickets) }
+          : item
+      )
+    );
+    setSelectedEvent(null);
+    setSuccessMessage(
+      `Booking confirmed for ${bookedTickets} ticket${bookedTickets > 1 ? 's' : ''}! View details in My Bookings.`
+    );
+  }, []);
+
   return (
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -134,6 +151,25 @@ export default function EventsDashboardPage() {
         onClear={handleClearFilters}
         rangeError={rangeError}
       />
+
+      {successMessage && (
+        <div
+          role="status"
+          className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200"
+        >
+          <div className="flex items-center gap-2.5">
+            <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" aria-hidden="true" />
+            <span>{successMessage}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSuccessMessage('')}
+            className="text-xs text-emerald-300 hover:text-white"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {isLoading && (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -189,7 +225,7 @@ export default function EventsDashboardPage() {
         <>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {events.map((event) => (
-              <EventCard key={event._id} event={event} />
+              <EventCard key={event._id} event={event} onBook={setSelectedEvent} />
             ))}
           </div>
 
@@ -217,6 +253,14 @@ export default function EventsDashboardPage() {
             </div>
           )}
         </>
+      )}
+
+      {selectedEvent && (
+        <BookingModal
+          event={selectedEvent}
+          onClose={() => setSelectedEvent(null)}
+          onBooked={handleBooked}
+        />
       )}
     </section>
   );
