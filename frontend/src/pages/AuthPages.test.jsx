@@ -134,3 +134,4 @@ describe('LoginPage and RegisterPage', () => {
     });
   });
 });
+
