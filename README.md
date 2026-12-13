@@ -286,5 +286,12 @@ Screenshots are stored in `docs/screenshots/` *(capture/add live browser screens
 
 ## Deployment
 
-- **DEPLOYMENT URL**: https://event-ticket-booking-system-jet.vercel.app/
+- **Deployment URL:** https://event-ticket-booking-system-jet.vercel.app/
+
+### Admin Login Credentials
+
+| Field | Credentials |
+|---|---|
+| Email | `admin@eventbooking.local` |
+| Password | `Admin@123456!` |
 
